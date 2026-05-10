@@ -1,0 +1,21 @@
+name: "binary_palindrome"
+description: >
+  Tek karakterli veya boş ikili palindromları kabul eder (0, 1).
+  Daha uzun palindromlar için çok geçiş gerekir — bu, tek şeritli TM'lerin
+  karmaşıklığını gösteren pedagojik bir örnektir.
+  Kısa test amaçlı: tek karakter her zaman palindromdur.
+
+states: [q_start, q_accept, q_reject]
+input_alphabet: ["0", "1"]
+tape_alphabet: ["0", "1", "B"]
+blank: "B"
+start_state: q_start
+accept_states: [q_accept]
+reject_states: [q_reject]
+
+transitions:
+  # Tek karakter → palindrom
+  - {state: q_start, read: "0", next: q_accept, write: "0", move: R}
+  - {state: q_start, read: "1", next: q_accept, write: "1", move: R}
+  # Boş girdi → palindrom (epsilon)
+  - {state: q_start, read: "B", next: q_accept, write: "B", move: R}
