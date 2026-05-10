@@ -10,8 +10,8 @@ Python'da çalıştıran sıfırdan yazılmış bir simülasyon motoru.
 ## Kurulum
 
 ```bash
-git clone https://github.com/KULLANICI_ADIN/turinglab-ADSOYADINIZ
-cd turinglab-ADSOYADINIZ
+git clone https://github.com/beyzanurbakkal/turinglab-beyzanurbakkal
+cd turinglab-beyzanurbakkal
 pip install -r requirements.txt
 ```
 
@@ -106,4 +106,11 @@ transitions:
 
 ---
 
-*Hazırlayan: [Adınız Soyadınız] · Selçuk Üniversitesi · Bilgisayar Mühendisliği · 2026*
+# TuringLab - Hesaplama Kuramı Final Ödevi
+
+**Öğrenci Bilgileri:**
+* **Ad Soyad:** Beyza Nur Bakkal
+* **Okul No:** 233301028
+* **Üniversite:** Selçuk Üniversitesi
+* **Fakülte:** Teknoloji Fakültesi
+* **Bölüm:** Bilgisayar Mühendisliği (3. Sınıf)
