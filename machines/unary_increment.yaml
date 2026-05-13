@@ -1,16 +1,17 @@
-name: "unary_increment"
-description: "Tekli (unary) sayıyı bir artırır. Girdi: 111 (3) → Çıktı: 1111 (4)"
-
-states: [q0, q_accept]
+name: "unary_to_binary"
+description: "Unary (Tekli) girdiyi Binary (İkili) sayıya çevirir."
+states: [q0, q1, q2, q3, q_accept]
 input_alphabet: ["1"]
-tape_alphabet: ["1", "B"]
+tape_alphabet: ["1", "0", "B", "X"]
 blank: "B"
 start_state: q0
 accept_states: [q_accept]
 reject_states: []
-
 transitions:
-  # Şerit sonuna kadar git
-  - {state: q0, read: "1", next: q0,       write: "1", move: R}
-  # Sonuna ulaşınca bir '1' ekle ve kabul et
-  - {state: q0, read: "B", next: q_accept, write: "1", move: R}
+  # Strateji: Her '1' için ikili sistemde sayacı artır (Özet Taslak)
+  - {state: q0, read: "1", next: q1, write: "X", move: R}
+  - {state: q1, read: "1", next: q1, write: "1", move: R}
+  - {state: q1, read: "B", next: q2, write: "1", move: L}
+  - {state: q2, read: "1", next: q2, write: "1", move: L}
+  - {state: q2, read: "X", next: q0, write: "X", move: R}
+  - {state: q0, read: "B", next: q_accept, write: "B", move: L}
