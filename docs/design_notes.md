@@ -1,13 +1,40 @@
-# [cite_start]Bölüm 2: Tasarım Atölyesi Notları [cite: 174, 203]
+# TuringLab — Tasarım Notları
 
-## [cite_start]TM-1: Unary to Binary (13 Mayıs 2026) [cite: 179]
+Bu dosya her TM için tasarım sürecini, kararları ve karşılaşılan zorlukları belgeler.
 
-### [cite_start]1. Strateji ve Algoritma [cite: 211]
-[cite_start]Bu makine, tekli (unary) sayı sistemindeki bir girdiyi ikili (binary) sisteme çevirmek için tasarlanmıştır[cite: 179, 181]. [cite_start]Temel strateji, şeritteki her '1' karakterini geçici bir sembolle (X) işaretleyip, şeridin sonuna giderek ikili sayacı bir artırmak üzerinedir[cite: 182, 198].
+---
 
-### [cite_start]2. Karşılaşılan Zorluklar ve Çözümler [cite: 215]
-- [cite_start]**Sonsuz Döngü:** İlk denemelerimde kafa sola dönerken başlangıç noktasını kaçırıyordu[cite: 215]. Bunu çözmek için en başa bir işaretleyici koyma mantığını geliştirdim.
-- **Paket Hataları:** `__init__.py` dosyasındaki import yollarında Pylance hataları aldım. Relative import kullanarak bu sorunu çözdüm.
+## TM-1: Unary → Binary Çevirici (`unary_to_binary.yaml`)
 
-### [cite_start]3. Şerit Alfabesi Seçimi [cite: 213]
-[cite_start]Girdiyi bozmamak ve yerimizi kaybetmemek için `X` işaretleyicisini ve boşlukları temsil etmek için `B` sembolünü kullandım[cite: 182, 99].
+### 1. Strateji
+Makine, binary sayacı şerit **başında** tutar; unary bölgesi ise '#' ayracının sağında yer alır. Her turda unary bölgesinden işaretlenmemiş bir '1' bulunur, X ile işaretlenir ve binary sayacı 1 artırılır. Bu işlem unary bölgesindeki tüm '1'ler tükenene kadar tekrar eder. Son adımda '#' ayracı ve X'ler temizlenerek yalnızca binary sonuç şeritte kalır.
+
+### 2. Durum Sayısı
+Toplam **9 durum** kullanıldı: `q_init`, `q_place_sep`, `q_place_zero`, `q_find1`, `q_mark1`, `q_inc`, `q_carry`, `q_done`, `q_accept`. Daha az durum mümkün olabilirdi — örneğin `q_place_sep` ve `q_place_zero` tek bir durumda birleştirilebilir. Ancak okunabilirlik ve hata ayıklama kolaylığı için ayrı tutuldu.
+
+### 3. Şerit Alfabesi Seçimi
+`{1, 0, B, X, #}` seçildi. `X` işaretleyici olarak unary bölgesindeki ziyaret edilen hücreleri gösterir. `#` ise binary ve unary bölgelerini ayırır. Alternatif olarak tek bölge kullanılabilirdi fakat bu, kafanın nerede olduğunu takip etmeyi çok zorlaştırırdı.
+
+### 4. Karmaşıklık
+Girdi uzunluğu n için her '1' işaretlemesi, binary sayacını güncellemek amacıyla şerit üzerinde O(log n) adım gerektirir (binary sayacın genişliği log n'dir). Toplamda **O(n log n)** adım gerekir.
+
+### 5. Hata Ayıklama Hikayesi
+İlk tasarımda "tekrarlı ikiye bölme" stratejisi denendi: her turda unary'i ikiye bölerek LSB'yi bulmak. Ancak X'lerin silinmesiyle oluşan boşluklar (`B` hücreleri) unary bölgesini parçaladı; `q_even`/`q_odd` durumları bu boşluklarda geçiş tanımlamadığı için `no_transition` hatası aldı. Üç farklı yaklaşım sonrasında "binary sayaç" fikrine geçildi — unary'den her '1' için sayacı artırmak çok daha temiz ve hatasız çalıştı. Verbose mod çıktısını inceleyerek hangi durumda takıldığımızı bulmak kritik öneme sahip oldu.
+
+---
+
+## TM-2: İki İkili Sayıyı Karşılaştıran TM
+
+*(15 Mayıs'ta eklenecek)*
+
+---
+
+## TM-3: Dizgi Kopyalayıcı
+
+*(15-16 Mayıs'ta eklenecek)*
+
+---
+
+## TM-4: Parantez Denge Kontrolü
+
+*(17 Mayıs'ta eklenecek)*

@@ -1,17 +1,67 @@
 name: "unary_to_binary"
-description: "Unary (Tekli) girdiyi Binary (İkili) sayıya çevirir."
-states: [q0, q1, q2, q3, q_accept]
+description: >
+  Unary (tekli) girdiyi binary (ikili) sayıya çevirir.
+  Girdi: n tane '1' (örn. "111" = 3)
+  Çıktı: n'in binary gösterimi (örn. "11")
+
+  Strateji — sayaç artırma:
+    Binary sayacı şerit başında tut, unary sayacını işaretle.
+    Her '1' için binary sayacını 1 artır (binary_increment mantığı).
+    Tüm '1'ler işaretlenince binary sonuç hazırdır.
+    
+  Uygulama:
+    Şerit: [binary sayaç] # [unary bölgesi]
+    1. Başa '#0#' koy (binary=0, unary sağda)
+    2. Unary'de işaretlenmemiş '1' bul, X yap
+    3. Binary sayacını 1 artır (carry zinciri)
+    4. Tüm '1'ler X olunca bitir
+
+states: [q_init, q_place_sep, q_place_zero,
+         q_find1, q_mark1,
+         q_go_bin, q_inc, q_carry,
+         q_done, q_accept]
+
 input_alphabet: ["1"]
-tape_alphabet: ["1", "0", "B", "X"]
+tape_alphabet: ["1", "0", "B", "X", "#"]
 blank: "B"
-start_state: q0
+start_state: q_init
 accept_states: [q_accept]
 reject_states: []
+
 transitions:
-  # Strateji: Her '1' için ikili sistemde sayacı artır (Özet Taslak)
-  - {state: q0, read: "1", next: q1, write: "X", move: R}
-  - {state: q1, read: "1", next: q1, write: "1", move: R}
-  - {state: q1, read: "B", next: q2, write: "1", move: L}
-  - {state: q2, read: "1", next: q2, write: "1", move: L}
-  - {state: q2, read: "X", next: q0, write: "X", move: R}
-  - {state: q0, read: "B", next: q_accept, write: "B", move: L}
+  # ── Başlangıç ───────────────────────────────────────────────────
+  - {state: q_init,      read: "B", next: q_accept,     write: "0",  move: R}  # boş → 0
+  - {state: q_init,      read: "1", next: q_place_sep,  write: "1",  move: L}
+
+  # ── Şerit başına '#' ve '0' koy: format → 0#111... ─────────────
+  - {state: q_place_sep, read: "B", next: q_place_zero, write: "#",  move: L}
+  - {state: q_place_zero,read: "B", next: q_find1,      write: "0",  move: R}
+
+  # ── q_find1: unary bölgesinde işaretsiz '1' ara ─────────────────
+  - {state: q_find1,     read: "0", next: q_find1,      write: "0",  move: R}
+  - {state: q_find1,     read: "#", next: q_find1,      write: "#",  move: R}
+  - {state: q_find1,     read: "X", next: q_find1,      write: "X",  move: R}
+  - {state: q_find1,     read: "1", next: q_mark1,      write: "X",  move: L}  # bul ve işaretle
+  - {state: q_find1,     read: "B", next: q_done,       write: "B",  move: L}  # bitti
+
+  # ── q_mark1: '#' ayracına geri dön ──────────────────────────────
+  - {state: q_mark1,     read: "X", next: q_mark1,      write: "X",  move: L}
+  - {state: q_mark1,     read: "1", next: q_mark1,      write: "1",  move: L}  # (olmamalı ama)
+  - {state: q_mark1,     read: "#", next: q_inc,        write: "#",  move: L}
+
+  # ── q_inc: binary sayacını 1 artır (sağdan sola carry) ──────────
+  - {state: q_inc,       read: "0", next: q_find1,      write: "1",  move: R}  # 0→1, bitti
+  - {state: q_inc,       read: "1", next: q_carry,      write: "0",  move: L}  # 1→0, carry
+  - {state: q_inc,       read: "B", next: q_find1,      write: "1",  move: R}  # yeni basamak
+
+  # ── q_carry: taşıma devam ───────────────────────────────────────
+  - {state: q_carry,     read: "0", next: q_find1,      write: "1",  move: R}
+  - {state: q_carry,     read: "1", next: q_carry,      write: "0",  move: L}
+  - {state: q_carry,     read: "B", next: q_find1,      write: "1",  move: R}
+
+  # ── q_done: X'leri temizle, binary sonucu al ────────────────────
+  - {state: q_done,      read: "X", next: q_done,       write: "B",  move: L}
+  - {state: q_done,      read: "#", next: q_done,       write: "B",  move: L}
+  - {state: q_done,      read: "0", next: q_done,       write: "0",  move: L}
+  - {state: q_done,      read: "1", next: q_done,       write: "1",  move: L}
+  - {state: q_done,      read: "B", next: q_accept,     write: "B",  move: R}
