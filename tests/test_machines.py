@@ -75,3 +75,52 @@ class TestUnaryToBinary:
         r = self.tm.run("11", max_steps=200)
         assert r.accepted is True
         assert self._binary(r) == "10"
+
+
+# ===========================================================================
+# TM-2: İki İkili Sayıyı Karşılaştırma
+# ===========================================================================
+class TestBinaryCompare:
+    """binary_compare.yaml — A#B formatında, A > B ise kabul"""
+
+    @pytest.fixture(autouse=True)
+    def load(self):
+        self.tm = SingleTapeTM.from_yaml(machine_path("binary_compare.yaml"))
+
+    # ── Kabul: A > B ────────────────────────────────────────────────
+    def test_12_buyuk_11(self):
+        """1100 > 1011 (12 > 11) → kabul"""
+        r = self.tm.run("1100#1011", max_steps=1000)
+        assert r.accepted is True
+
+    def test_15_buyuk_1(self):
+        """1111 > 0001 (15 > 1) → kabul, farklı uzunluk"""
+        r = self.tm.run("1111#0001", max_steps=1000)
+        assert r.accepted is True
+
+    def test_1_buyuk_0(self):
+        """1 > 0 → kabul"""
+        r = self.tm.run("1#0", max_steps=200)
+        assert r.accepted is True
+
+    # ── Ret: A <= B ──────────────────────────────────────────────────
+    def test_11_kucuk_12(self):
+        """1011 < 1100 (11 < 12) → ret"""
+        r = self.tm.run("1011#1100", max_steps=1000)
+        assert r.accepted is False
+
+    def test_esit_ret(self):
+        """1010 == 1010 → ret (eşit)"""
+        r = self.tm.run("1010#1010", max_steps=1000)
+        assert r.accepted is False
+
+    # ── Kenar durum ──────────────────────────────────────────────────
+    def test_0_kucuk_1(self):
+        """0 < 1 → ret, tek bit"""
+        r = self.tm.run("0#1", max_steps=200)
+        assert r.accepted is False
+
+    def test_uzun_kisa(self):
+        """1#10 → 1 < 2 → ret, B daha uzun"""
+        r = self.tm.run("1#10", max_steps=200)
+        assert r.accepted is False

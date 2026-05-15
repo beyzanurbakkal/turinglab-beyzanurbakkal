@@ -23,18 +23,31 @@ Girdi uzunluğu n için her '1' işaretlemesi, binary sayacını güncellemek am
 
 ---
 
-## TM-2: İki İkili Sayıyı Karşılaştıran TM
+## TM-2: İki İkili Sayıyı Karşılaştıran TM (`binary_compare.yaml`)
 
-*(15 Mayıs'ta eklenecek)*
+### 1. Strateji
+Şerit `A#B` formatında gelir. Makine iki aşamada çalışır. Önce A ve B'nin uzunluklarını karşılaştırır: daha uzun olan sayı daha büyüktür (önde sıfır olmadığı varsayılır). Uzunluklar eşitse soldan sağa (MSB'den LSB'ye) bit bit karşılaştırılır. A'nın her biti X ile, B'nin karşılık gelen biti Y ile işaretlenir. İlk farklı bit çiftinde karar verilir: A'nın biti 1, B'ninkı 0 ise A büyüktür (kabul). Tüm bitler eşitse ret döner.
+
+### 2. Durum Sayısı
+Toplam **12 durum** kullanıldı. `q_got0`/`q_got1` A'dan hangi bitin alındığını taşır; `q_cmp0`/`q_cmp1` B tarafında karşılaştırma yapar; `q_Agt`/`q_Bgt` kararı şerit başına kadar geri taşır. Daha az durumla da yazılabilirdi ancak her rol için ayrı durum okunabilirliği artırdı.
+
+### 3. Şerit Alfabesi Seçimi
+`{0, 1, #, B, X, Y}` kullanıldı. `X` A tarafındaki işlenmiş bitleri, `Y` B tarafındaki işlenmiş bitleri işaretler. Bu sayede hangi bitin karşılaştırıldığı takip edilebilir. Tek bir işaretçi sembolü yetseydi A ve B taraflarını ayırt etmek için ek durumlara ihtiyaç duyulurdu.
+
+### 4. Karmaşıklık
+A ve B n bit uzunluğundaysa her bit turu için kafa ~2n adım gider (A'dan # a, #'den B'ye). Toplam **O(n²)** adım gerekir. Ödev kitabındaki pedagojik notta belirtildiği gibi çok-şeritli TM bu işlemi O(n)'e indirebilirdi.
+
+### 5. Hata Ayıklama Hikayesi
+İlk tasarımda farklı uzunluktaki sayıları karşılaştırırken hata oluştu. `1111#0001` (15 > 1) testinde makine B tarafında Y ile işaretli bitleri atladıktan sonra B'nin boş (`B`) olduğunu görmesi gerekiyordu; ancak bu durum için geçiş tanımlanmamıştı. `q_cmp0` ve `q_cmp1` durumlarına `read: "B" → q_accept` geçişi eklenerek düzeltildi. Verbose mod çıktısı bu hatayı bulmayı kolaylaştırdı.
 
 ---
 
 ## TM-3: Dizgi Kopyalayıcı
 
-*(15-16 Mayıs'ta eklenecek)*
+*(12-13 Mayıs'ta eklenecek)*
 
 ---
 
 ## TM-4: Parantez Denge Kontrolü
 
-*(17 Mayıs'ta eklenecek)*
+*(14 Mayıs'ta eklenecek)*

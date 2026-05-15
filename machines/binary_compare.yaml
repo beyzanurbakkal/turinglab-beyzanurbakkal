@@ -1,0 +1,100 @@
+name: "binary_compare"
+description: >
+  İki binary sayıyı karşılaştırır. Girdi: A#B formatında (örn. "1011#1100")
+  Kabul: A > B ise
+  Ret:   A <= B ise (eşit veya küçük)
+
+  Strateji — soldan sağa bit bit karşılaştırma:
+    İki sayı aynı bit sayısına sahip değilse uzun olan büyüktür.
+    Aynı uzunluktaysa soldan (MSB) sağa doğru karşılaştır:
+      İlk farklı bit pozisyonunda A'nın biti 1, B'nin biti 0 → A > B (kabul)
+      İlk farklı bit pozisyonunda A'nın biti 0, B'nin biti 1 → A < B (ret)
+      Tüm bitler eşitse → A = B (ret)
+
+    Uygulama:
+      1. Önce '#' solundaki A'nın uzunluğunu ve '#' sağındaki B'nin uzunluğunu karşılaştır.
+      2. Eğer A daha uzunsa → kabul. B daha uzunsa → ret. Eşit uzunluktaysa bit bit karşılaştır.
+      3. Bit bit karşılaştırma: A'nın en sol bitini X ile işaretle,
+         B'nin karşılık gelen bitine git, karşılaştır.
+
+states:
+  - q_lenA      # A'nın uzunluğunu say (X ile işaretle)
+  - q_findB     # B'nin karşılık gelen bitine git
+  - q_cmpB      # B'de karşılık biti bul
+  - q_got0      # A'dan 0 aldık, B'de ne var?
+  - q_got1      # A'dan 1 aldık, B'de ne var?
+  - q_Agt       # A > B kesinleşti (kabul yolunda)
+  - q_Bgt       # B > A kesinleşti (ret yolunda)
+  - q_back      # başa dön, sonraki bit turu
+  - q_eq_back   # eşit tur, başa dön
+  - q_chk_end   # tüm bitler bitti mi?
+  - q_accept    # A > B
+  - q_reject    # A <= B
+
+input_alphabet: ["0", "1", "#"]
+tape_alphabet: ["0", "1", "#", "B", "X", "Y"]
+blank: "B"
+start_state: q_lenA
+accept_states: [q_accept]
+reject_states: [q_reject]
+
+transitions:
+
+  # ── q_lenA: A'nın en sol işaretlenmemiş bitini bul ──────────────
+  - {state: q_lenA,   read: "X", next: q_lenA,   write: "X", move: R}
+  - {state: q_lenA,   read: "Y", next: q_lenA,   write: "Y", move: R}
+  - {state: q_lenA,   read: "0", next: q_got0,   write: "X", move: R}
+  - {state: q_lenA,   read: "1", next: q_got1,   write: "X", move: R}
+  - {state: q_lenA,   read: "#", next: q_chk_end,write: "#", move: R}  # A bitti
+
+  # ── A'nın bitini aldık, '#'e git ────────────────────────────────
+  - {state: q_got0,   read: "0", next: q_got0,   write: "0", move: R}
+  - {state: q_got0,   read: "1", next: q_got0,   write: "1", move: R}
+  - {state: q_got0,   read: "X", next: q_got0,   write: "X", move: R}
+  - {state: q_got0,   read: "#", next: q_cmp0,   write: "#", move: R}
+
+  - {state: q_got1,   read: "0", next: q_got1,   write: "0", move: R}
+  - {state: q_got1,   read: "1", next: q_got1,   write: "1", move: R}
+  - {state: q_got1,   read: "X", next: q_got1,   write: "X", move: R}
+  - {state: q_got1,   read: "#", next: q_cmp1,   write: "#", move: R}
+
+  # ── B'de karşılık biti bul (Y ile işaretlenmiş = zaten kullanıldı) ──
+  - {state: q_cmp0,   read: "Y", next: q_cmp0,   write: "Y", move: R}
+  - {state: q_cmp0,   read: "0", next: q_eq_back, write: "Y", move: L}  # 0==0 eşit
+  - {state: q_cmp0,   read: "1", next: q_Bgt,    write: "Y", move: L}  # 0<1, B büyük
+  - {state: q_cmp0,   read: "B", next: q_accept, write: "B", move: L}  # B kısa → A uzun → A>B
+
+  - {state: q_cmp1,   read: "Y", next: q_cmp1,   write: "Y", move: R}
+  - {state: q_cmp1,   read: "0", next: q_Agt,    write: "Y", move: L}  # 1>0, A büyük
+  - {state: q_cmp1,   read: "1", next: q_eq_back, write: "Y", move: L}  # 1==1 eşit
+  - {state: q_cmp1,   read: "B", next: q_accept, write: "B", move: L}  # B kısa → A>B
+
+  # ── A > B kesinleşti → kabul et ─────────────────────────────────
+  - {state: q_Agt,    read: "Y", next: q_Agt,    write: "Y", move: L}
+  - {state: q_Agt,    read: "0", next: q_Agt,    write: "0", move: L}
+  - {state: q_Agt,    read: "1", next: q_Agt,    write: "1", move: L}
+  - {state: q_Agt,    read: "#", next: q_Agt,    write: "#", move: L}
+  - {state: q_Agt,    read: "X", next: q_Agt,    write: "X", move: L}
+  - {state: q_Agt,    read: "B", next: q_accept, write: "B", move: R}
+
+  # ── B > A kesinleşti → ret ───────────────────────────────────────
+  - {state: q_Bgt,    read: "Y", next: q_Bgt,    write: "Y", move: L}
+  - {state: q_Bgt,    read: "0", next: q_Bgt,    write: "0", move: L}
+  - {state: q_Bgt,    read: "1", next: q_Bgt,    write: "1", move: L}
+  - {state: q_Bgt,    read: "#", next: q_Bgt,    write: "#", move: L}
+  - {state: q_Bgt,    read: "X", next: q_Bgt,    write: "X", move: L}
+  - {state: q_Bgt,    read: "B", next: q_reject, write: "B", move: R}
+
+  # ── Eşit tur, başa dön, sonraki bit ─────────────────────────────
+  - {state: q_eq_back,read: "Y", next: q_eq_back,write: "Y", move: L}
+  - {state: q_eq_back,read: "0", next: q_eq_back,write: "0", move: L}
+  - {state: q_eq_back,read: "1", next: q_eq_back,write: "1", move: L}
+  - {state: q_eq_back,read: "#", next: q_eq_back,write: "#", move: L}
+  - {state: q_eq_back,read: "X", next: q_eq_back,write: "X", move: L}
+  - {state: q_eq_back,read: "B", next: q_lenA,   write: "B", move: R}
+
+  # ── A'nın tüm bitleri işlendi, B'de hâlâ bit var mı? ───────────
+  - {state: q_chk_end,read: "Y", next: q_chk_end,write: "Y", move: R}
+  - {state: q_chk_end,read: "0", next: q_reject, write: "0", move: R}  # B daha uzun → B>A
+  - {state: q_chk_end,read: "1", next: q_reject, write: "1", move: R}  # B daha uzun → B>A
+  - {state: q_chk_end,read: "B", next: q_reject, write: "B", move: R}  # eşit uzunluk+eşit → ret
