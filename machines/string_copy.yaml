@@ -1,0 +1,93 @@
+name: "string_copy"
+description: >
+  Girdi dizgisini kopyalar.
+  Girdi: abba  →  Çıktı şerit: abba#abba
+
+  Strateji:
+    Şerit iki bölgeye ayrılır: [orijinal] # [kopya]
+    Her turda orijinal bölgedeki en sol işaretlenmemiş karakteri al,
+    A (a için) veya C (b için) ile işaretle,
+    '#' ayracının sağ tarafına git ve aynı karakteri ekle.
+    Tüm karakterler işaretlenince A→a, C→b geri çevir ve bitir.
+
+states:
+  - q_init      # başlangıç
+  - q_goend     # şerit sonuna git, '#' koy
+  - q_rewind    # başa dön
+  - q_find      # işaretlenmemiş karakter bul
+  - q_carry_a   # 'a' taşıyoruz, '#' e git
+  - q_carry_b   # 'b' taşıyoruz, '#' e git
+  - q_finda     # kopya bölgesi sonuna git, 'a' yaz
+  - q_findb     # kopya bölgesi sonuna git, 'b' yaz
+  - q_restore   # başa dön, A→a C→b geri çevir
+  - q_restore2  # restore ikinci geçiş (sağa doğru)
+  - q_accept
+
+input_alphabet: ["a", "b"]
+tape_alphabet: ["a", "b", "B", "#", "A", "C"]
+blank: "B"
+start_state: q_init
+accept_states: [q_accept]
+reject_states: []
+
+transitions:
+
+  # ── Başlangıç ───────────────────────────────────────────────────
+  - {state: q_init,    read: "B", next: q_accept,  write: "B",  move: R}   # boş girdi
+  - {state: q_init,    read: "a", next: q_goend,   write: "a",  move: R}
+  - {state: q_init,    read: "b", next: q_goend,   write: "b",  move: R}
+
+  # ── Şerit sonuna git, '#' koy ───────────────────────────────────
+  - {state: q_goend,   read: "a", next: q_goend,   write: "a",  move: R}
+  - {state: q_goend,   read: "b", next: q_goend,   write: "b",  move: R}
+  - {state: q_goend,   read: "B", next: q_rewind,  write: "#",  move: L}
+
+  # ── Başa sar ────────────────────────────────────────────────────
+  - {state: q_rewind,  read: "a", next: q_rewind,  write: "a",  move: L}
+  - {state: q_rewind,  read: "b", next: q_rewind,  write: "b",  move: L}
+  - {state: q_rewind,  read: "A", next: q_rewind,  write: "A",  move: L}
+  - {state: q_rewind,  read: "C", next: q_rewind,  write: "C",  move: L}
+  - {state: q_rewind,  read: "#", next: q_rewind,  write: "#",  move: L}
+  - {state: q_rewind,  read: "B", next: q_find,    write: "B",  move: R}
+
+  # ── İşaretlenmemiş karakter bul ─────────────────────────────────
+  - {state: q_find,    read: "A", next: q_find,    write: "A",  move: R}
+  - {state: q_find,    read: "C", next: q_find,    write: "C",  move: R}
+  - {state: q_find,    read: "a", next: q_carry_a, write: "A",  move: R}
+  - {state: q_find,    read: "b", next: q_carry_b, write: "C",  move: R}
+  - {state: q_find,    read: "#", next: q_restore, write: "#",  move: L}   # hepsi işlendi
+
+  # ── '#' e kadar git ─────────────────────────────────────────────
+  - {state: q_carry_a, read: "a", next: q_carry_a, write: "a",  move: R}
+  - {state: q_carry_a, read: "b", next: q_carry_a, write: "b",  move: R}
+  - {state: q_carry_a, read: "A", next: q_carry_a, write: "A",  move: R}
+  - {state: q_carry_a, read: "C", next: q_carry_a, write: "C",  move: R}
+  - {state: q_carry_a, read: "#", next: q_finda,   write: "#",  move: R}
+
+  - {state: q_carry_b, read: "a", next: q_carry_b, write: "a",  move: R}
+  - {state: q_carry_b, read: "b", next: q_carry_b, write: "b",  move: R}
+  - {state: q_carry_b, read: "A", next: q_carry_b, write: "A",  move: R}
+  - {state: q_carry_b, read: "C", next: q_carry_b, write: "C",  move: R}
+  - {state: q_carry_b, read: "#", next: q_findb,   write: "#",  move: R}
+
+  # ── Kopya bölgesinin sonuna git, karakteri yaz ──────────────────
+  - {state: q_finda,   read: "a", next: q_finda,   write: "a",  move: R}
+  - {state: q_finda,   read: "b", next: q_finda,   write: "b",  move: R}
+  - {state: q_finda,   read: "B", next: q_rewind,  write: "a",  move: L}
+
+  - {state: q_findb,   read: "a", next: q_findb,   write: "a",  move: R}
+  - {state: q_findb,   read: "b", next: q_findb,   write: "b",  move: R}
+  - {state: q_findb,   read: "B", next: q_rewind,  write: "b",  move: L}
+
+  # ── Tüm karakterler işlendi: başa dön, A→a C→b geri çevir ───────
+  - {state: q_restore, read: "A", next: q_restore,  write: "A",  move: L}
+  - {state: q_restore, read: "C", next: q_restore,  write: "C",  move: L}
+  - {state: q_restore, read: "a", next: q_restore,  write: "a",  move: L}
+  - {state: q_restore, read: "b", next: q_restore,  write: "b",  move: L}
+  - {state: q_restore, read: "B", next: q_restore2, write: "B",  move: R}
+
+  - {state: q_restore2,read: "A", next: q_restore2, write: "a",  move: R}
+  - {state: q_restore2,read: "C", next: q_restore2, write: "b",  move: R}
+  - {state: q_restore2,read: "a", next: q_restore2, write: "a",  move: R}
+  - {state: q_restore2,read: "b", next: q_restore2, write: "b",  move: R}
+  - {state: q_restore2,read: "#", next: q_accept,   write: "#",  move: R}

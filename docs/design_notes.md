@@ -41,13 +41,26 @@ A ve B n bit uzunluğundaysa her bit turu için kafa ~2n adım gider (A'dan # a,
 İlk tasarımda farklı uzunluktaki sayıları karşılaştırırken hata oluştu. `1111#0001` (15 > 1) testinde makine B tarafında Y ile işaretli bitleri atladıktan sonra B'nin boş (`B`) olduğunu görmesi gerekiyordu; ancak bu durum için geçiş tanımlanmamıştı. `q_cmp0` ve `q_cmp1` durumlarına `read: "B" → q_accept` geçişi eklenerek düzeltildi. Verbose mod çıktısı bu hatayı bulmayı kolaylaştırdı.
 
 ---
+## TM-3: Dizgi Kopyalayıcı (`string_copy.yaml`)
 
-## TM-3: Dizgi Kopyalayıcı
+### 1. Strateji
+Şerit iki bölgeye ayrılır: [orijinal] # [kopya]. Her turda orijinal bölgedeki en sol işaretlenmemiş karakter alınır: 'a' ise A, 'b' ise C ile işaretlenir. Ardından '#' ayracının sağ tarafına gidilip aynı karakter eklenir. Tüm karakterler işaretlenince başa dönülür ve A→a, C→b geri çevrilerek makine kabul eder.
 
-*(12-13 Mayıs'ta eklenecek)*
+### 2. Durum Sayısı
+Toplam **11 durum** kullanıldı. `q_carry_a` ve `q_carry_b` taşınan karakteri (a mı b mi) ayrı tutar; bu sayede '#' sonrasında doğru karakteri yazmak için ekstra sembole gerek kalmaz. Daha az durumla yazılabilirdi ancak okunabilirlik için ayrı tutuldu.
+
+### 3. Şerit Alfabesi Seçimi
+`{a, b, B, #, A, C}` kullanıldı. `A` işaretli 'a', `C` işaretli 'b' anlamına gelir. 'B' harfi hem blank hem işaretli 'b' için kullanılamazdı — çakışma olurdu. Bu yüzden 'b' için `C` seçildi. `#` ise orijinal ve kopya bölgelerini ayırır.
+
+### 4. Karmaşıklık
+n uzunluğunda girdi için her karakter turu ~2n adım gerektirir (baştan sona ve geri). n tur yapıldığından toplam **O(n²)** adım gerekir.
+
+### 5. Hata Ayıklama Hikayesi
+İlk versiyonda `q_restore` durumu sadece sağa doğru çalışıyordu — orijinal bölgedeki A ve C'leri geri çevirmiyordu, yalnızca '#' sağındaki kopya bölgesini tarıyordu. Verbose mod çıktısında `ACCA#abba` gibi sonuçlar görülünce sorun anlaşıldı. Çözüm: önce başa sar (`q_restore` sola gider), sonra sağa doğru A→a, C→b çevir (`q_restore2`), '#' görününce dur.
 
 ---
 
 ## TM-4: Parantez Denge Kontrolü
 
-*(14 Mayıs'ta eklenecek)*
+*(17 Mayıs'ta eklenecek)*
+
