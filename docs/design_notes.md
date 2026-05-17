@@ -60,7 +60,19 @@ n uzunluğunda girdi için her karakter turu ~2n adım gerektirir (baştan sona 
 
 ---
 
-## TM-4: Parantez Denge Kontrolü
+## TM-4: Parantez Denge Kontrolü (`student_choice.yaml`)
 
-*(17 Mayıs'ta eklenecek)*
+### 1. Strateji
+Soldan sağa taranır. Her turda en sol işaretlenmemiş '(' bulunur, X ile işaretlenir. Ardından sağa doğru bu '('e karşılık gelen ilk ')' aranır, bulununca Y ile işaretlenir ve başa dönülür. Tüm karakterler X ve Y ile işaretlenince şerit tamamen eşleşmiş demektir → kabul. Eşleştirilemeyen ')' görülürse (yani '(' bulamadan ')' ile karşılaşılırsa) → ret. '(' kalıp ')' bulunamazsa → ret.
 
+### 2. Durum Sayısı
+Toplam **6 durum** kullanıldı: `q_find_open`, `q_find_close`, `q_rewind`, `q_check_done`, `q_accept`, `q_reject`. Bu problem için minimum denecek kadar az durum yeterli oldu — çünkü eşleştirme mantığı temiz ve tek yönlü.
+
+### 3. Şerit Alfabesi Seçimi
+`{(, ), B, X, Y}` kullanıldı. `X` işaretli '(' için, `Y` işaretli ')' için. İki ayrı sembol kullanmak, eşleşmiş çiftleri takip etmeyi kolaylaştırdı. Tek sembol kullansaydık hangi tarafın işaretlendiğini ayırt etmek zorlaşırdı.
+
+### 4. Karmaşıklık
+n karakter için her eşleştirme turu O(n) adım gerektirir ve n/2 tur yapılır. Toplam **O(n²)** adım gerekir.
+
+### 5. Hata Ayıklama Hikayesi
+İlk tasarımda `q_check_done` durumu yalnızca X ve Y'yi atlıyordu; ancak şeritte artık ')' kalıp kalmadığını kontrol etmiyordu. `())` gibi girdilerde hatalı kabul verdi. `q_check_done`'a `read: ")" → q_reject` geçişi eklenerek düzeltildi. Kenar durumları test etmek bu hatayı ortaya çıkardı.

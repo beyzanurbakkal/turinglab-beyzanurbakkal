@@ -173,3 +173,50 @@ class TestStringCopy:
         r = self.tm.run("ba", max_steps=500)
         assert r.accepted is True
         assert self._tape(r) == "ba#ba"
+
+        
+# ===========================================================================
+# TM-4: Parantez Denge Kontrolü (Öğrenci Seçimi)
+# ===========================================================================
+class TestParenBalance:
+    """student_choice.yaml — parantezler dengeli mi?"""
+
+    @pytest.fixture(autouse=True)
+    def load(self):
+        self.tm = SingleTapeTM.from_yaml(machine_path("student_choice.yaml"))
+
+    def test_basit_kabul(self):
+        """() → kabul"""
+        r = self.tm.run("()", max_steps=200)
+        assert r.accepted is True
+
+    def test_ic_ice_kabul(self):
+        """(()()) → kabul"""
+        r = self.tm.run("(()())", max_steps=500)
+        assert r.accepted is True
+
+    def test_tek_acik_ret(self):
+        """( → ret, kapanış yok"""
+        r = self.tm.run("(", max_steps=200)
+        assert r.accepted is False
+
+    def test_kapanis_once_ret(self):
+        """) → ret, açılış yok"""
+        r = self.tm.run(")", max_steps=200)
+        assert r.accepted is False
+
+    def test_eksik_kapanis_ret(self):
+        """(() → ret"""
+        r = self.tm.run("(()", max_steps=200)
+        assert r.accepted is False
+
+    def test_bos_girdi_kabul(self):
+        """Boş girdi → kabul (0 parantez dengeli)"""
+        r = self.tm.run("", max_steps=50)
+        assert r.accepted is True
+
+    def test_cift_kabul(self):
+        """()() → kabul"""
+        r = self.tm.run("()()", max_steps=300)
+        assert r.accepted is True
+

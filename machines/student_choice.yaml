@@ -1,0 +1,57 @@
+name: "paren_balance"
+description: >
+  Parantez denge kontrolü.
+  Girdi: '(' ve ')' karakterlerinden oluşan bir dizgi.
+  Kabul: Parantezler dengeli ise  — örn. (()()) veya ()
+  Ret:   Dengeli değilse          — örn. (() veya )( veya (
+
+  Strateji — eşleştirme:
+    Soldan sağa tara. En sol '(' bul, X ile işaretle.
+    Sonra bu '(' e karşılık gelen ')' bul, Y ile işaretle.
+    Tüm karakterler işaretlenince şerit boş demektir → kabul.
+    Eşleştirilemeyen ')' görülürse → ret.
+    '(' kaldı ama ')' yoksa → ret.
+
+states:
+  - q_find_open   # en sol işaretlenmemiş '(' bul
+  - q_find_close  # eşleşen ')' bul
+  - q_rewind      # başa dön
+  - q_check_done  # hepsi eşleşti mi?
+  - q_accept
+  - q_reject
+
+input_alphabet: ["(", ")"]
+tape_alphabet: ["(", ")", "B", "X", "Y"]
+blank: "B"
+start_state: q_find_open
+accept_states: [q_accept]
+reject_states: [q_reject]
+
+transitions:
+
+  # ── q_find_open: en sol '(' bul ────────────────────────────────
+  - {state: q_find_open,  read: "X", next: q_find_open,  write: "X", move: R}
+  - {state: q_find_open,  read: "Y", next: q_find_open,  write: "Y", move: R}
+  - {state: q_find_open,  read: "(", next: q_find_close, write: "X", move: R}
+  - {state: q_find_open,  read: ")", next: q_reject,     write: ")", move: R}  # kapanış önce → hata
+  - {state: q_find_open,  read: "B", next: q_check_done, write: "B", move: L}  # hiç '(' yok
+
+  # ── q_find_close: bu '(' e karşılık ')' bul ────────────────────
+  - {state: q_find_close, read: "(", next: q_find_close, write: "(", move: R}
+  - {state: q_find_close, read: "X", next: q_find_close, write: "X", move: R}
+  - {state: q_find_close, read: "Y", next: q_find_close, write: "Y", move: R}
+  - {state: q_find_close, read: ")", next: q_rewind,     write: "Y", move: L}  # eşleşti
+  - {state: q_find_close, read: "B", next: q_reject,     write: "B", move: L}  # ')' bulunamadı
+
+  # ── Başa sar ────────────────────────────────────────────────────
+  - {state: q_rewind,     read: "(", next: q_rewind,     write: "(", move: L}
+  - {state: q_rewind,     read: ")", next: q_rewind,     write: ")", move: L}
+  - {state: q_rewind,     read: "X", next: q_rewind,     write: "X", move: L}
+  - {state: q_rewind,     read: "Y", next: q_rewind,     write: "Y", move: L}
+  - {state: q_rewind,     read: "B", next: q_find_open,  write: "B", move: R}
+
+  # ── Tüm karakterler işlendi mi? ────────────────────────────────
+  - {state: q_check_done, read: "X", next: q_check_done, write: "X", move: L}
+  - {state: q_check_done, read: "Y", next: q_check_done, write: "Y", move: L}
+  - {state: q_check_done, read: "B", next: q_accept,     write: "B", move: R}  # hepsi eşleşti
+  - {state: q_check_done, read: ")", next: q_reject,     write: ")", move: L}  # artık ')' var
