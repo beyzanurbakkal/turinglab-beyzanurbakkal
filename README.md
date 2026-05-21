@@ -2,6 +2,10 @@
 
 **Hesaplama Kuramı · Final Ödevi — Selçuk Üniversitesi Bilgisayar Mühendisliği**
 
+**YouTube Video Linki:**
+https://www.youtube.com/watch?v=rtRQ64GbKbs
+
+
 Deterministik tek-şeritli Turing makinelerini YAML formatında tanımlayıp
 Python'da çalıştıran sıfırdan yazılmış bir simülasyon motoru.
 
