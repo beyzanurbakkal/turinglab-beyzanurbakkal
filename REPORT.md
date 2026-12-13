@@ -1,7 +1,6 @@
 # TuringLab — Mini Rapor
 
 **Öğrenci:** Beyza Nur Bakkal  
-**Okul No:** 233301028  
 **Üniversite:** Selçuk Üniversitesi — Teknoloji Fakültesi — Bilgisayar Mühendisliği  
 **Ders:** Otomata Teorisi ve Biçimsel Diller 
 **Tarih:** Mayıs 2026
