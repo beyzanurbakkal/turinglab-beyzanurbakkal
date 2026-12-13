@@ -1,9 +1,6 @@
 # TuringLab
 
-**Hesaplama Kuramı · Final Ödevi — Selçuk Üniversitesi Bilgisayar Mühendisliği**
-
-**YouTube Video Linki:**
-https://www.youtube.com/watch?v=rtRQ64GbKbs
+**Hesaplama Kuramı · Otomata Teorisi ve Biçimsel Diller Dersi Final Ödevi — Selçuk Üniversitesi Bilgisayar Mühendisliği**
 
 
 Deterministik tek-şeritli Turing makinelerini YAML formatında tanımlayıp
@@ -114,7 +111,6 @@ transitions:
 
 **Öğrenci Bilgileri:**
 * **Ad Soyad:** Beyza Nur Bakkal
-* **Okul No:** 233301028
 * **Üniversite:** Selçuk Üniversitesi
 * **Fakülte:** Teknoloji Fakültesi
 * **Bölüm:** Bilgisayar Mühendisliği (3. Sınıf)
